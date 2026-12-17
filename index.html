@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phiêu lưu Tiếng Việt 4</title>
+<meta name="claude:search" content="Trò chơi học Tiếng Việt lớp 4 tập 1 cho trẻ em, với sáu màn chơi: phân loại danh từ, động từ, tính từ, viết hoa tên riêng, tìm câu nhân hoá, dấu gạch ngang, xếp từ theo thứ tự từ điển và đoán chủ điểm bài đọc. Bé chọn đáp án, nhận sao và lời khen từ chú bút chì. Giao diện vàng hoa hướng dương và xanh đậm, kiểu game đố vui.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sun:light-dark(#ffcf3f,#3a2f10);--bg:light-dark(#fff8e1,#141a3a);--ink:light-dark(#1d2b6b,#f3f1ff);--deep:#1d2b6b;--card:light-dark(#ffffff,#222b5c);--coral:#ff5a4e;--ok:#1fa96b;--line:light-dark(#1d2b6b,#9aa6e8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sun);border-bottom:4px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;padding-block:14px;flex-wrap:wrap}
+header h1{font-size:clamp(28px,5vw,46px);flex:1}
+header small{display:block;font:700 15px Nunito,sans-serif;opacity:.8}
+.pill{background:var(--deep);color:#fff;border-radius:99px;padding:8px 16px;font-weight:800;display:flex;gap:6px;align-items:center}
+.home{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800;min-height:44px}
+</style>
+<header><div class="wrap">
+  <h1>Phiêu lưu Tiếng Việt 4<small>Ôn bài Tập 1 cùng Bút Chì Xanh</small></h1>
+  <button class="home" id="homeBtn" hidden>← Bản đồ</button>
+  <div class="pill" aria-label="Tổng số sao"><span>★</span><span id="total">0</span><span>/ 18</span></div>
+</div></header>
+
+<style>
+#map .hero{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:16px;align-items:center;padding:22px 0 8px}
+.bubble{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px 18px;font-weight:700;position:relative}
+.bubble::before{content:"";position:absolute;left:-14px;top:30px;border:12px solid transparent;border-right-color:var(--line);border-left:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;padding:12px 0 36px}
+.isl{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px;text-align:left;display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;box-shadow:0 6px 0 var(--line);transition:transform .15s}
+.isl:hover{transform:translateY(-3px)}
+.isl:active{transform:translateY(3px);box-shadow:0 3px 0 var(--line)}
+.isl h3{font-size:24px}.isl p{margin:2px 0 6px;font-size:15px;opacity:.85}
+.isl .st{color:#f5a300;font-size:22px;letter-spacing:2px}
+.ico{width:84px;height:84px;border-radius:20px;display:grid;place-items:center}
+@media(max-width:520px){#map .hero{grid-template-columns:90px minmax(0,1fr)}}
+</style>
+<main id="map" class="wrap">
+  <div class="hero">
+    <svg id="mascot" viewBox="0 0 160 180" width="100%" aria-hidden="true"></svg>
+    <div class="bubble" id="hello">Chào bạn nhỏ! Tớ là Bút Chì Xanh. Chọn một hòn đảo để chơi nhé. Mỗi đảo có 8 câu đố, trả lời đúng nhiều để nhận 3 sao!</div>
+  </div>
+  <div class="grid" id="islands"></div>
+</main>
+
+<style>
+#play{display:none;padding:18px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.top h2{font-size:clamp(24px,4vw,34px)}
+.dots{display:flex;gap:6px}
+.dots i{width:16px;height:16px;border-radius:50%;border:3px solid var(--line);display:block}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--coral)}.dots i.now{background:var(--sun)}
+.tip{margin:12px 0;background:var(--sun);color:#1d2b6b;border-radius:16px;padding:10px 14px;font-weight:700;font-size:15px}
+.stage{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+.qcard{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 6px 0 var(--line)}
+.ask{font-weight:800;font-size:18px;margin:0 0 10px}
+.big{font-family:"Baloo 2",sans-serif;font-size:clamp(28px,6vw,50px);text-align:center;background:var(--bg);border-radius:18px;padding:16px;margin-bottom:14px;white-space:pre-line;line-height:1.25}
+.big.txt{font:700 clamp(18px,3vw,22px)/1.5 Nunito,sans-serif;text-align:left}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.opt{background:var(--bg);border:3px solid var(--line);border-radius:16px;padding:12px 14px;min-height:56px;font-weight:800;font-size:18px;text-align:left}
+.opt:hover:not(:disabled){background:var(--sun);color:#1d2b6b}
+.opt.right{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{background:var(--coral);color:#fff;border-color:var(--coral)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;border-radius:16px;padding:12px 14px;font-weight:700;display:none}
+.fb.show{display:block;background:var(--bg);border:3px dashed var(--line)}
+.next{margin-top:14px;background:var(--deep);color:#fff;border-radius:16px;padding:12px 24px;font-weight:800;font-size:18px;min-height:50px;display:none}
+.next.show{display:inline-block}
+.end{text-align:center}
+.end .stars{font-size:64px;color:#f5a300;letter-spacing:8px}
+.end .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.end .row button{background:var(--deep);color:#fff;border-radius:16px;padding:12px 22px;font-weight:800;min-height:50px}
+.end .row button+button{background:var(--sun);color:#1d2b6b}
+@media(max-width:560px){.stage{grid-template-columns:minmax(0,1fr)}.stage svg{width:90px;justify-self:center}}
+.pop{animation:pop .35s}@keyframes pop{50%{transform:scale(1.08)}}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<main id="play" class="wrap">
+  <div class="top"><h2 id="gTitle"></h2><div class="dots" id="dots"></div></div>
+  <div class="tip" id="tip"></div>
+  <div class="stage">
+    <svg id="mascot2" viewBox="0 0 160 180" width="100%" aria-hidden="true"></svg>
+    <div class="qcard" id="qcard"></div>
+  </div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Nội dung bám theo SGK Tiếng Việt 4, Tập 1 (Kết nối tri thức) ---------- */
+const TL=['Danh từ','Động từ','Tính từ'];
+const tuloai=[
+ ...'học sinh,con mèo,cơn mưa,mùa thu,quyển vở,dòng sông,bác sĩ,buổi sáng,cầu vồng,ngôi trường,cánh diều,nông dân'.split(',').map(w=>[w,0]),
+ ...'chạy,hát,đọc,nhảy dây,vẽ,bơi,suy nghĩ,ngủ,trồng cây,viết,lắng nghe,thả diều'.split(',').map(w=>[w,1]),
+ ...'xanh biếc,cao vút,chăm chỉ,tròn xoe,thơm ngát,nhanh nhẹn,đỏ thắm,hiền lành,ngọt lịm,rộng lớn,lấp lánh,dũng cảm'.split(',').map(w=>[w,2])
+];
+const whyTL=['Danh từ là từ chỉ sự vật: người, con vật, đồ vật, hiện tượng tự nhiên, thời gian…','Động từ là từ chỉ hoạt động hoặc trạng thái.','Tính từ là từ chỉ đặc điểm: màu sắc, hình dáng, kích thước, tính nết…'];
+
+const vietHoa=[
+ ['Tên thành phố nào viết đúng?',['Hà Nội','Hà nội','hà Nội'],'Tên địa danh Việt Nam: viết hoa chữ cái đầu của mỗi tiếng.'],
+ ['Tên người nào viết đúng?',['Nguyễn Văn An','Nguyễn văn An','nguyễn Văn an'],'Tên người: viết hoa chữ cái đầu của mỗi tiếng.'],
+ ['Tên đảo nào viết đúng?',['Phú Quốc','Phú quốc','phú Quốc'],'Phú Quốc là danh từ riêng, viết hoa cả hai tiếng.'],
+ ['Tên sông nào viết đúng?',['sông Hồng','Sông hồng','sông hồng'],'“sông” là danh từ chung, “Hồng” là tên riêng nên viết hoa.'],
+ ['Từ nào là danh từ chung?',['thành phố','Huế','Đà Lạt'],'Danh từ chung là tên gọi chung của một loại sự vật, không viết hoa.'],
+ ['Từ nào là danh từ chung?',['ngọn núi','Trường Sơn','Fansipan'],'“ngọn núi” gọi chung mọi ngọn núi; còn tên riêng thì viết hoa.'],
+ ['Từ nào là danh từ riêng?',['Cửu Long','dòng sông','con đò'],'Danh từ riêng là tên riêng của một sự vật, luôn viết hoa.'],
+ ['Từ nào là danh từ riêng?',['Bình Thuận','biển cả','bãi cát'],'Bình Thuận là tên riêng của một tỉnh nên viết hoa.'],
+ ['Tên trường nào viết đúng?',['Trường Tiểu học Lê Quý Đôn','Trường tiểu học Lê Quý Đôn','trường Tiểu Học lê quý đôn'],'Tên cơ quan, tổ chức: viết hoa chữ cái đầu của mỗi bộ phận tạo thành tên (Trường / Tiểu học / Lê Quý Đôn).'],
+ ['Tên tổ chức nào viết đúng?',['Đội Thiếu niên Tiền phong Hồ Chí Minh','Đội thiếu niên tiền phong Hồ Chí Minh','đội Thiếu Niên Tiền Phong hồ chí minh'],'Mỗi bộ phận của tên (Đội / Thiếu niên / Tiền phong / Hồ Chí Minh) viết hoa chữ cái đầu.'],
+ ['Tên cơ quan nào viết đúng?',['Bộ Giáo dục và Đào tạo','Bộ giáo dục và đào tạo','Bộ Giáo Dục Và Đào Tạo'],'Viết hoa chữ cái đầu của mỗi bộ phận: Bộ / Giáo dục / và / Đào tạo (chữ “và” không viết hoa).'],
+ ['Tên cơ quan nào viết đúng?',['Thư viện Quốc gia Việt Nam','Thư Viện Quốc Gia Việt Nam','thư viện quốc gia Việt Nam'],'Mỗi bộ phận (Thư viện / Quốc gia / Việt Nam) viết hoa chữ cái đầu.']
+];
+
+const nhanHoa=[
+ ['Câu nào có dùng nhân hoá?',['Ông mặt trời thức dậy, vươn vai chào buổi sáng.','Mặt trời mọc ở phía đông.','Buổi sáng trời rất đẹp.'],'Gọi mặt trời là “ông” và tả “vươn vai” như tả người.'],
+ ['Câu nào có dùng nhân hoá?',['Chị gió nhẹ nhàng ru hàng cây ngủ.','Gió thổi mạnh làm lá rụng.','Hôm nay trời có gió.'],'Gọi gió là “chị”, gió lại biết “ru” như người.'],
+ ['Câu nào có dùng nhân hoá?',['Những chú chim sẻ ríu rít trò chuyện trên cành.','Chim sẻ có bộ lông màu nâu.','Trên cành có ba con chim.'],'Chim “trò chuyện” như người là nhân hoá.'],
+ ['Câu nào có dùng nhân hoá?',['Bác cây bàng già đứng che mát cho sân trường.','Cây bàng ở góc sân trường.','Lá bàng đỏ vào mùa đông.'],'Gọi cây bàng là “bác” như gọi người.'],
+ ['Câu nào có dùng nhân hoá?',['Trăng ơi, trăng có nhớ chúng mình không?','Trăng tròn vào ngày rằm.','Đêm nay trăng sáng.'],'Nói chuyện với trăng như nói với một người bạn.'],
+ ['Câu nào có dùng nhân hoá?',['Cô mây trắng thong thả dạo chơi trên trời.','Mây trắng bay trên bầu trời.','Trời hôm nay nhiều mây.'],'Gọi mây là “cô”, mây biết “dạo chơi”.'],
+ ['Câu nào có dùng nhân hoá?',['Chiếc cặp sách vui vẻ theo em đến trường.','Chiếc cặp sách màu xanh.','Em mua cặp sách mới.'],'Cặp sách “vui vẻ” như người.'],
+ ['Câu nào có dùng nhân hoá?',['Dòng sông mải miết hát khúc ca của mình.','Dòng sông chảy qua làng.','Nước sông mùa lũ đục ngầu.'],'Dòng sông biết “hát” như người.'],
+ ['“Chị gió ru hàng cây ngủ.” Từ nào là từ dùng để gọi người?',['chị','gió','hàng cây'],'“chị” vốn dùng để gọi người, ở đây dùng để gọi gió.'],
+ ['“Bác chổi tre chăm chỉ quét sân.” Từ nào tả chổi như tả người?',['chăm chỉ','tre','sân'],'“chăm chỉ” là từ chỉ tính nết của người.']
+];
+
+const GN=['Đánh dấu lời nói của nhân vật','Đánh dấu các ý liệt kê','Nối các từ ngữ trong một liên danh'];
+const gachNgang=[
+ ['– Cháu chào bà ạ! – Nam lễ phép nói.',0],
+ ['– Mẹ ơi, con được điểm mười!',0],
+ ['– Bạn đi đâu đấy?\n– Tớ đến thư viện.',0],
+ ['Chuyến tàu Bắc – Nam chạy suốt đêm.',2],
+ ['Trận đấu Việt Nam – Thái Lan rất hấp dẫn.',2],
+ ['Xe khách tuyến Hà Nội – Hải Phòng xuất bến.',2],
+ ['Muốn trồng cây, em cần:\n– chuẩn bị đất\n– gieo hạt\n– tưới nước hằng ngày.',1],
+ ['Đi cắm trại, cả lớp mang theo:\n– lều\n– đèn pin\n– nước uống.',1],
+ ['Ở góc học tập của em có:\n– bàn học\n– giá sách\n– đèn bàn.',1]
+];
+
+const tuDien=[
+ [['bàn','cây','dừa'],'Chữ b đứng trước c và d.'],
+ [['dưa','đèn','em'],'Trong bảng chữ cái, d đứng trước đ.'],
+ [['anh','ăn','âm'],'Thứ tự là a → ă → â.'],
+ [['ong','ô tô','ơn'],'Thứ tự là o → ô → ơ.'],
+ [['ếch','gà','hoa'],'Thứ tự là e, ê, g, h.'],
+ [['lá','mèo','nắng'],'Thứ tự là l → m → n.'],
+ [['uống','ước mơ','vui'],'Thứ tự là u → ư → v.'],
+ [['rổ','sách','tre'],'Thứ tự là r → s → t.'],
+ [['ít','kẹo','khế'],'i đứng trước k; còn “kẹo” và “khế” cùng chữ k thì xét chữ tiếp theo: e đứng trước h.']
+];
+const tdUse=['Từ điển giúp em làm gì?',['Hiểu nghĩa của từ và viết đúng chính tả','Làm phép tính nhanh hơn','Vẽ tranh đẹp hơn'],'Từ điển giải nghĩa từ, giúp em dùng từ và viết chính tả đúng.'];
+
+const CD=['Mỗi người một vẻ','Trải nghiệm và khám phá','Niềm vui sáng tạo','Chắp cánh ước mơ'];
+const baiDoc=[
+ ['Điều kì diệu','Thi nhạc','Anh em sinh đôi','Công chúa và người dẫn chuyện','Thằn lằn xanh và tắc kè','Nghệ sĩ trống','Những bức chân dung','Đò ngang'],
+ ['Bầu trời trong quả trứng','Tiếng nói của cỏ cây','Tập làm văn','Nhà phát minh 6 tuổi','Con vẹt xanh','Chân trời cuối phố','Gặt chữ trên non','Trước ngày xa quê'],
+ ['Vẽ màu','Đồng cỏ nở hoa','Thanh âm của núi','Bầu trời mùa thu','Làm thỏ con bằng giấy','Bức tường có nhiều phép lạ','Bét-tô-ven và bản xô-nát Ánh trăng','Người tìm đường lên các vì sao'],
+ ['Bay cùng ước mơ','Con trai người làm vườn','Nếu em có một khu vườn','Bốn mùa mơ ước','Ở Vương quốc Tương Lai','Cánh chim nhỏ','Nếu chúng mình có phép lạ','Anh Ba']
+];
+
+/* mỗi game: tạo 8 câu hỏi {ask, big, txt, opts, ans, why} */
+const GAMES=[
+ {id:'tuloai',name:'Rổ từ loại',sub:'Danh từ, động từ hay tính từ?',col:'#ffcf3f',
+  tip:'Danh từ chỉ sự vật · Động từ chỉ hoạt động, trạng thái · Tính từ chỉ đặc điểm.',
+  make:()=>sh(tuloai).slice(0,8).map(([w,t])=>({ask:'Từ này thuộc rổ nào?',big:w,opts:TL,ans:t,why:whyTL[t]})),
+  icon:'<rect x="14" y="40" width="56" height="30" rx="8" fill="#c97a2b"/><path d="M14 46h56M20 40l6 30M36 40v30M50 40l-4 30M64 40l-6 30" stroke="#8a4f17" stroke-width="3"/><circle cx="28" cy="32" r="9" fill="#ff5a4e"/><circle cx="44" cy="28" r="9" fill="#1fa96b"/><circle cx="58" cy="33" r="8" fill="#2b5cff"/>'},
+ {id:'viethoa',name:'Viết hoa cho đúng',sub:'Danh từ chung, danh từ riêng, tên cơ quan',col:'#ffd9d4',
+  tip:'Danh từ riêng luôn viết hoa. Tên cơ quan, tổ chức: viết hoa chữ cái đầu của mỗi bộ phận tạo thành tên.',
+  make:()=>sh(vietHoa).slice(0,8).map(([q,o,w])=>{const opts=sh(o);return{ask:q,opts,ans:opts.indexOf(o[0]),why:w}}),
+  icon:'<text x="42" y="62" font-family="Baloo 2,sans-serif" font-size="52" font-weight="800" text-anchor="middle" fill="#ff5a4e">Aa</text><path d="M16 70h52" stroke="#1d2b6b" stroke-width="4" stroke-linecap="round"/>'},
+ {id:'nhanhoa',name:'Thám tử nhân hoá',sub:'Tìm câu tả sự vật như con người',col:'#d4f0ff',
+  tip:'Nhân hoá: gọi sự vật bằng từ gọi người, tả sự vật bằng từ ngữ tả người, hoặc nói với sự vật như nói với người.',
+  make:()=>sh(nhanHoa).slice(0,8).map(([q,o,w])=>{const opts=sh(o);return{ask:q,opts,ans:opts.indexOf(o[0]),why:w}}),
+  icon:'<circle cx="36" cy="36" r="20" fill="#fff" stroke="#1d2b6b" stroke-width="6"/><path d="M50 50l18 18" stroke="#1d2b6b" stroke-width="8" stroke-linecap="round"/><circle cx="30" cy="34" r="3" fill="#1d2b6b"/><circle cx="42" cy="34" r="3" fill="#1d2b6b"/><path d="M29 42q7 6 14 0" stroke="#ff5a4e" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+ {id:'gachngang',name:'Dấu gạch ngang',sub:'Dấu “–” đang làm nhiệm vụ gì?',col:'#e2f7d9',
+  tip:'Dấu gạch ngang dùng để: đánh dấu lời nói của nhân vật, đánh dấu các ý liệt kê, nối các từ ngữ trong một liên danh.',
+  make:()=>sh(gachNgang).slice(0,8).map(([s,t])=>({ask:'Dấu gạch ngang ở đây dùng để làm gì?',big:s,txt:1,opts:GN,ans:t,why:'Đáp án: '+GN[t].toLowerCase()+'.'})),
+  icon:'<rect x="12" y="38" width="60" height="10" rx="5" fill="#1d2b6b"/><circle cx="20" cy="22" r="6" fill="#ffcf3f"/><circle cx="64" cy="64" r="6" fill="#ff5a4e"/>'},
+ {id:'tudien',name:'Tra từ điển nhanh',sub:'Từ nào đứng trước trong từ điển?',col:'#fff0b8',
+  tip:'Từ điển xếp từ theo bảng chữ cái: a ă â b c d đ e ê g h i k l m n o ô ơ p q r s t u ư v x y.',
+  make:()=>{const q=sh(tuDien).slice(0,7).map(([o,w])=>{const opts=sh(o);return{ask:'Trong từ điển, từ nào đứng trước nhất?',opts,ans:opts.indexOf(o[0]),why:w}});const opts=sh(tdUse[1]);q.splice(Math.random()*8|0,0,{ask:tdUse[0],opts,ans:opts.indexOf(tdUse[1][0]),why:tdUse[2]});return q},
+  icon:'<path d="M14 20h26q4 0 4 4v44q-4-4-8-4H14z" fill="#2b5cff"/><path d="M70 20H48q-4 0-4 4v44q4-4 8-4h18z" fill="#4a7aff"/><text x="27" y="50" font-size="20" font-weight="800" fill="#fff" text-anchor="middle" font-family="Baloo 2,sans-serif">A</text><text x="58" y="50" font-size="20" font-weight="800" fill="#fff" text-anchor="middle" font-family="Baloo 2,sans-serif">B</text>'},
+ {id:'baidoc',name:'Đảo bài đọc',sub:'Bài đọc này thuộc chủ điểm nào?',col:'#f0e2ff',
+  tip:'Tập 1 có 4 chủ điểm: Mỗi người một vẻ · Trải nghiệm và khám phá · Niềm vui sáng tạo · Chắp cánh ước mơ.',
+  make:()=>sh(baiDoc.flatMap((l,c)=>l.map(t=>[t,c]))).slice(0,8).map(([t,c])=>({ask:'Bài đọc này nằm ở chủ điểm nào?',big:'“'+t+'”',opts:CD,ans:c,why:'“'+t+'” thuộc chủ điểm '+CD[c]+'.'})),
+  icon:'<ellipse cx="42" cy="66" rx="32" ry="8" fill="#ffcf3f"/><path d="M42 64V30" stroke="#8a4f17" stroke-width="5"/><path d="M42 30q-18-6-26 6q14-2 26-2q12 0 26 2q-8-12-26-6z" fill="#1fa96b"/><rect x="50" y="44" width="18" height="14" rx="2" fill="#ff5a4e"/>'}
+];
+
+/* ---------- mascot ---------- */
+function mascot(mood){
+ const mouth=mood==='sad'?'<path d="M66 92q14-10 28 0" stroke="#1d2b6b" stroke-width="4" fill="none" stroke-linecap="round"/>':
+  '<path d="M64 86q16 16 32 0" stroke="#1d2b6b" stroke-width="4" fill="#ff8a7d" stroke-linecap="round"/>';
+ const eyes=mood==='happy'?'<path d="M62 68q6-8 12 0M86 68q6-8 12 0" stroke="#1d2b6b" stroke-width="4" fill="none" stroke-linecap="round"/>':
+  '<circle cx="68" cy="68" r="6" fill="#1d2b6b"/><circle cx="92" cy="68" r="6" fill="#1d2b6b"/><circle cx="70" cy="66" r="2" fill="#fff"/><circle cx="94" cy="66" r="2" fill="#fff"/>';
+ return `<g transform="rotate(${mood==='happy'?-6:mood==='sad'?4:0} 80 90)">
+ <rect x="48" y="14" width="64" height="22" rx="8" fill="#ff8fb1"/><rect x="48" y="34" width="64" height="12" fill="#c0c6d8"/>
+ <rect x="48" y="44" width="64" height="88" fill="#2b9bff"/><rect x="48" y="44" width="16" height="88" fill="#1e7fe0"/><rect x="96" y="44" width="16" height="88" fill="#57b2ff"/>
+ <path d="M48 132l32 40 32-40z" fill="#f3c99a"/><path d="M72 162l8 10 8-10z" fill="#1d2b6b"/>
+ ${eyes}<circle cx="60" cy="80" r="6" fill="#ff8fb1" opacity=".6"/><circle cx="100" cy="80" r="6" fill="#ff8fb1" opacity=".6"/>${mouth}
+ <path d="M48 96l-22 ${mood==='happy'?-30:6}" stroke="#1d2b6b" stroke-width="6" stroke-linecap="round"/><path d="M112 96l22 ${mood==='happy'?-30:6}" stroke="#1d2b6b" stroke-width="6" stroke-linecap="round"/></g>`;
+}
+$('mascot').innerHTML=mascot('hi');
+
+/* ---------- âm thanh ---------- */
+let ac;
+function beep(ok){try{ac=ac||new AudioContext();const n=ac.currentTime;(ok?[523,659,784]:[300,220]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.12,n+i*.1);g.gain.exponentialRampToValueAtTime(.001,n+i*.1+.18);o.connect(g).connect(ac.destination);o.start(n+i*.1);o.stop(n+i*.1+.2)})}catch(e){}}
+
+/* ---------- trạng thái ---------- */
+let S={stars:{},g:null,qs:[],qi:0,res:[],picked:null};
+try{Object.assign(S.stars,JSON.parse(localStorage.getItem('tv4stars')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('tv4stars',JSON.stringify(S.stars))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+
+const PRAISE=['Giỏi quá!','Chính xác!','Tuyệt vời!','Đúng rồi, siêu ghê!','Bạn thông minh thật!'];
+const OOPS=['Ối, chưa đúng rồi!','Gần đúng rồi, xem lại nhé!','Không sao, mình học tiếp!'];
+
+function renderMap(){
+ $('map').style.display='';$('play').style.display='none';$('homeBtn').hidden=true;
+ $('islands').innerHTML=GAMES.map((g,i)=>{const s=S.stars[g.id]||0;return `<button class="isl" data-i="${i}">
+  <span class="ico" style="background:${g.col}"><svg viewBox="0 0 84 84" width="72" height="72">${g.icon}</svg></span>
+  <span><h3>${g.name}</h3><p>${g.sub}</p><span class="st" aria-label="${s} sao">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></span></button>`}).join('');
+ $('total').textContent=Object.values(S.stars).reduce((a,b)=>a+b,0);
+}
+function start(i){S.g=i;S.qs=GAMES[i].make();S.qi=0;S.res=[];S.picked=null;renderPlay()}
+function renderPlay(){
+ const g=GAMES[S.g];$('map').style.display='none';$('play').style.display='block';$('homeBtn').hidden=false;
+ $('gTitle').textContent=g.name;$('tip').textContent='Bí kíp: '+g.tip;
+ $('dots').innerHTML=S.qs.map((_,k)=>`<i class="${S.res[k]===1?'ok':S.res[k]===0?'no':k===S.qi?'now':''}"></i>`).join('');
+ if(S.qi>=S.qs.length)return renderEnd();
+ const q=S.qs[S.qi];
+ $('mascot2').innerHTML=mascot(S.picked==null?'hi':S.picked===q.ans?'happy':'sad');
+ $('qcard').innerHTML=`<p class="ask">Câu ${S.qi+1}/8 · ${esc(q.ask)}</p>
+  ${q.big?`<div class="big${q.txt?' txt':''}">${esc(q.big)}</div>`:''}
+  <div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>
+  <div class="fb" id="fb"></div><button class="next" id="next">${S.qi===7?'Xem kết quả ★':'Câu tiếp theo →'}</button>`;
+ if(S.picked!=null)show(false);
+}
+function show(sound){
+ const q=S.qs[S.qi],ok=S.picked===q.ans;
+ document.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.k;b.disabled=true;if(k===q.ans)b.classList.add('right');else if(k===S.picked)b.classList.add('wrong')});
+ const fb=$('fb');fb.className='fb show';fb.innerHTML=`<b>${ok?PRAISE[Math.random()*PRAISE.length|0]:OOPS[Math.random()*OOPS.length|0]}</b> ${esc(q.why)}`;
+ $('next').classList.add('show');
+ if(sound){beep(ok);$('qcard').classList.remove('pop','shake');void $('qcard').offsetWidth;$('qcard').classList.add(ok?'pop':'shake');$('next').focus()}
+}
+function renderEnd(){
+ const n=S.res.filter(x=>x===1).length,st=n>=7?3:n>=5?2:n>=3?1:0,g=GAMES[S.g];
+ if(st>(S.stars[g.id]||0)){S.stars[g.id]=st;save()}
+ $('total').textContent=Object.values(S.stars).reduce((a,b)=>a+b,0);
+ $('mascot2').innerHTML=mascot(st>=2?'happy':'hi');
+ $('qcard').innerHTML=`<div class="end"><h2>${st===3?'Xuất sắc!':st===2?'Làm tốt lắm!':st===1?'Cố lên nào!':'Thử lại nhé!'}</h2>
+  <div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>Bạn trả lời đúng <b>${n}/8</b> câu.</p>
+  <div class="row"><button id="again">Chơi lại</button><button id="back">Về bản đồ</button></div></div>`;
+}
+
+document.addEventListener('click',e=>{
+ const isl=e.target.closest('.isl');if(isl){beep(true);return start(+isl.dataset.i)}
+ const op=e.target.closest('.opt');if(op&&S.picked==null){S.picked=+op.dataset.k;S.res[S.qi]=S.picked===S.qs[S.qi].ans?1:0;
+   $('mascot2').innerHTML=mascot(S.res[S.qi]?'happy':'sad');
+   $('dots').children[S.qi].className=S.res[S.qi]?'ok':'no';return show(true)}
+ if(e.target.id==='next'){S.qi++;S.picked=null;renderPlay();window.scrollTo({top:0,behavior:'smooth'})}
+ if(e.target.id==='again')start(S.g);
+ if(e.target.id==='back'||e.target.id==='homeBtn'){S.g=null;renderMap()}
+});
+
+const boot=d=>{if(d&&d.stars){S=Object.assign(S,d)}
+ if(S.g!=null&&S.qs.length)renderPlay();else renderMap()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
